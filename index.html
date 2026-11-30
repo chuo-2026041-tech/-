@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中央中等対策！同音・同訓マスター（452問対応版）</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 650px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 1.15rem;
+    margin: 0;
+    color: var(--primary);
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-gray { background: #e2e8f0; color: #1e293b; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-dark { background: #0f172a; color: white; }
+  .btn-danger { background: #ef4444; color: white; padding: 6px 10px; font-size: 0.8rem; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
+  }
+  /* スタート画面 */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .range-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    margin-top: 10px;
+  }
+  .range-input {
+    width: 70px;
+    padding: 8px;
+    font-size: 1rem;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    text-align: center;
+  }
+  /* クイズ画面 */
+  .progress {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 12px;
+    font-weight: bold;
+  }
+  .sentence {
+    font-size: 1.3rem;
+    line-height: 1.8;
+    font-weight: bold;
+    margin-bottom: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 18px;
+    border-radius: 12px;
+  }
+  .target {
+    color: #dc2626;
+    border-bottom: 3px solid #dc2626;
+    padding: 0 4px;
+  }
+  .answer-area {
+    display: flex;
+    gap: 10px;
+  }
+  .answer-input {
+    flex: 1;
+    font-size: 1.35rem;
+    padding: 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    font-weight: bold;
+    text-align: center;
+  }
+  .answer-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .feedback {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+    display: none;
+  }
+  .feedback.correct-bg { background: #dcfce7; border: 1px solid #86efac; }
+  .feedback.wrong-bg { background: #fee2e2; border: 1px solid #fca5a5; }
+  /* 管理者パネル */
+  .admin-input, .admin-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin: 6px 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+  .q-list-item {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>✍️ 同音・同訓マスター</h1>
+    <button class="btn btn-gray" onclick="openAdmin()">⚙️ 管理者編集</button>
+  </header>
+
+  <!-- 1. コース選択画面 -->
+  <div id="home-screen" class="card">
+    <h2 style="margin-top:0; font-size:1.15rem;">出題コースを選ぼう（登録数: <span id="total-count">0</span>問）</h2>
+    <div class="mode-grid">
+      <button class="btn btn-primary" style="padding:16px;" onclick="startRandom(10)">🎲 ランダム 10問</button>
+      <button class="btn btn-primary" style="padding:16px;" onclick="startRandom(20)">🔥 ランダム 20問</button>
+      <button class="btn btn-dark" style="padding:16px;" onclick="startRandom(50)">⚡ ランダム 50問</button>
+      <button class="btn btn-gray" style="padding:16px;" onclick="startAll()">📚 全問チャレンジ</button>
+    </div>
+
+    <div class="range-box">
+      <span style="font-size:0.9rem; font-weight:bold;">番号指定：</span>
+      <input type="number" id="range-start" class="range-input" value="1" min="1">
+      <span>〜</span>
+      <input type="number" id="range-end" class="range-input" value="30" min="1">
+      <button class="btn btn-primary" style="margin-left:auto;" onclick="startRange()">開始</button>
+    </div>
+  </div>
+
+  <!-- 2. クイズ画面 -->
+  <div id="quiz-screen" class="card" style="display:none;">
+    <div class="progress">
+      <span id="progress-text">第 1 問 / 全 10 問</span>
+      <span id="q-number-badge" style="color:var(--primary);">No.1</span>
+      <span id="score-badge">正解: 0</span>
+    </div>
+    <div class="sentence" id="sentence-box"></div>
+    
+    <div class="answer-area">
+      <input type="text" id="user-answer" class="answer-input" placeholder="漢字を入力..." autocomplete="off">
+      <button class="btn btn-primary" id="check-btn" style="padding:0 22px; font-size:1.05rem;" onclick="checkAnswer()">解答</button>
+    </div>
+
+    <div class="feedback" id="feedback-box">
+      <div id="result-title" style="font-weight:bold; font-size:1.1rem; margin-bottom:6px;"></div>
+      <div id="explanation-text" style="font-size:0.95rem; line-height:1.5;"></div>
+      <button class="btn btn-dark" style="width:100%; margin-top:14px; padding:14px;" onclick="nextQuestion()">次の問題へ ▶</button>
+    </div>
+  </div>
+
+  <!-- 3. 結果画面 -->
+  <div id="result-screen" class="card" style="display:none; text-align:center;">
+    <h2>🎉 テスト終了！</h2>
+    <p id="final-score" style="font-size:1.5rem; font-weight:bold; color:var(--primary);"></p>
+    <p id="rank-comment" style="font-weight:bold; color:#475569;"></p>
+    <button id="retry-wrong-btn" class="btn btn-danger" style="width:100%; padding:14px; font-size:1rem; margin-bottom:10px; display:none;" onclick="retryWrong()">❌ 間違えた問題だけ解き直す</button>
+    <button class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;" onclick="goHome()">🏠 コース選択に戻る</button>
+  </div>
+
+  <!-- 4. 管理者（452問編集）画面 -->
+  <div id="admin-panel" class="card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:1.15rem;">🔒 管理者編集（全 <span id="admin-total">0</span> 問）</h2>
+      <button class="btn btn-gray" onclick="goHome()">閉じる</button>
+    </div>
+
+    <div class="tab-bar">
+      <button class="btn btn-primary" onclick="switchTab('bulk')">⚡ 一括追加（452問用）</button>
+      <button class="btn btn-gray" onclick="switchTab('single')">＋ 1問ずつ追加</button>
+      <button class="btn btn-gray" onclick="switchTab('list')">📋 検索・編集・削除</button>
+    </div>
+
+    <!-- タブA：一括追加 -->
+    <div id="tab-bulk">
+      <p style="font-size:0.85rem; color:#475569; line-height:1.5;">
+        1行に1問ずつ、<b>「問題文 / 正解 / 解説」</b>の形で貼り付けると、452問でも一瞬で追加・上書きできます！<br>
+        例：<code>先生の[イガイ]な一面を見る / 意外 / 思いがけないこと</code>
+      </p>
+      <textarea id="bulk-text" class="admin-textarea" rows="8" placeholder="男子[イガイ]にも女子がいる / 以外 / それを除いたほか&#10;結果が[イガイ]だった / 意外 / 思いがけないこと"></textarea>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="bulkImport(false)">＋ 現在の問題に追加</button>
+        <button class="btn btn-danger" style="flex:1;" onclick="bulkImport(true)">🔄 全入れ替え（上書き）</button>
+      </div>
+    </div>
+
+    <!-- タブB：1問追加 -->
+    <div id="tab-single" style="display:none;">
+      <label>問題文（カタカナ部分を [ ] で囲む）</label>
+      <input type="text" id="new-sentence" class="admin-input" placeholder="例：先生の[イガイ]な一面を見る">
+      <label>正解の漢字</label>
+      <input type="text" id="new-answer" class="admin-input" placeholder="例：意外">
+      <label>解説（省略可）</label>
+      <input type="text" id="new-exp" class="admin-input" placeholder="例：思いがけないこと">
+      <button class="btn btn-primary" style="width:100%;" onclick="addSingleQuestion()">＋ 追加する</button>
+    </div>
+
+    <!-- タブC：一覧・検索・編集 -->
+    <div id="tab-list" style="display:none;">
+      <input type="text" id="search-box" class="admin-input" placeholder="🔍 番号(例: 120)や漢字・言葉で検索..." oninput="renderAdminList()">
+      <div id="question-list" style="max-height:350px; overflow-y:auto;"></div>
+    </div>
+
+    <hr style="margin:20px 0; border:none; border-top:1px solid #e2e8f0;">
+    <h3 style="font-size:0.95rem; margin-bottom:6px;">クラス全員に最新データを配る用</h3>
+    <button class="btn btn-dark" style="width:100%;" onclick="exportQuestions()">📋 全問題データをコピー（コード貼付用）</button>
+  </div>
+</div>
+
+<script>
+// ★管理者パスワード（好きな文字に変更できます）
+const ADMIN_PASS = "chuo";
+
+// ★初期問題データ（最大452問以上でもOK！）
+const defaultQuestions = [
+  { sentence: "このクラスには男子[イガイ]にも女子がいる。", answer: "以外", explanation: "「それを除いたほか」を表すときは「以外」を使います。" },
+  { sentence: "昨日のテストの結果は[イガイ]だった。", answer: "意外", explanation: "「思いがけないこと」を表すときは「意外」を使います。" },
+  { sentence: "文化祭の出し物について、みんなの意見を[オサ]める。", answer: "納", explanation: "「あるべき場所に入れる・受け入れる」場合は「納める」を使います。" },
+  { sentence: "議論が白熱したが、委員長がうまく場を[オサ]めた。", answer: "収", explanation: "「混乱や騒ぎを落ち着かせる」場合は「収める」を使います。" },
+  { sentence: "明日の遠足は[カテイ]の事情で欠席します。", answer: "家庭", explanation: "「家族が生活する場」は「家庭」。物事の進み具合は「過程」です。" },
+  { sentence: "実験の[カテイ]をノートに詳しく記録する。", answer: "過程", explanation: "物事が変化・進行していく道筋は「過程」を使います。" },
+  { sentence: "自分の[イシ]をハッキリと相手に伝える。", answer: "意思", explanation: "「何かをしようとする考え・思い」は「意思」を使います。" },
+  { sentence: "先生から出された課題を[イシ]して取り組む。", answer: "意識", explanation: "「気にかけること・自覚すること」は「意識」です。" },
+  { sentence: "新しいルールに[イギ]を唱える人はいなかった。", answer: "異議", explanation: "「反対の意見・不服」を表すときは「異議」を使います。" },
+  { sentence: "ボランティア活動に参加する[イギ]を考える。", answer: "意義", explanation: "「物事の価値や重要性」を表すときは「意義」を使います。" }
+];
+
+let questions = JSON.parse(localStorage.getItem("chuo_kanji_452")) || defaultQuestions;
+let quizQueue = [];
