@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>中央中等対策！同音・同訓マスター（452問対応版）</title>
+<title>中央中等対策！同音・同訓マスター（452問完全版）</title>
 <style>
   :root {
     --primary: #1d4ed8;
@@ -55,7 +55,6 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     margin-bottom: 16px;
   }
-  /* スタート画面 */
   .mode-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -73,14 +72,13 @@
     margin-top: 10px;
   }
   .range-input {
-    width: 70px;
+    width: 65px;
     padding: 8px;
     font-size: 1rem;
     border: 1px solid #94a3b8;
     border-radius: 6px;
     text-align: center;
   }
-  /* クイズ画面 */
   .progress {
     display: flex;
     justify-content: space-between;
@@ -129,7 +127,6 @@
   }
   .feedback.correct-bg { background: #dcfce7; border: 1px solid #86efac; }
   .feedback.wrong-bg { background: #fee2e2; border: 1px solid #fca5a5; }
-  /* 管理者パネル */
   .admin-input, .admin-textarea {
     width: 100%;
     box-sizing: border-box;
@@ -155,6 +152,14 @@
     gap: 8px;
     font-size: 0.9rem;
   }
+  .admin-badge {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
 </style>
 </head>
 <body>
@@ -162,29 +167,27 @@
 <div class="container">
   <header>
     <h1>✍️ 同音・同訓マスター</h1>
-    <button class="btn btn-gray" onclick="openAdmin()">⚙️ 管理者編集</button>
+    <button class="btn btn-gray" id="admin-entry-btn" onclick="openAdminLogin()">🔒 管理者ログイン</button>
   </header>
 
-  <!-- 1. コース選択画面 -->
   <div id="home-screen" class="card">
-    <h2 style="margin-top:0; font-size:1.15rem;">出題コースを選ぼう（登録数: <span id="total-count">0</span>問）</h2>
+    <h2 style="margin-top:0; font-size:1.15rem;">出題コースを選ぼう（登録数: <span id="total-count">452</span>問）</h2>
     <div class="mode-grid">
       <button class="btn btn-primary" style="padding:16px;" onclick="startRandom(10)">🎲 ランダム 10問</button>
       <button class="btn btn-primary" style="padding:16px;" onclick="startRandom(20)">🔥 ランダム 20問</button>
       <button class="btn btn-dark" style="padding:16px;" onclick="startRandom(50)">⚡ ランダム 50問</button>
-      <button class="btn btn-gray" style="padding:16px;" onclick="startAll()">📚 全問チャレンジ</button>
+      <button class="btn btn-gray" style="padding:16px;" onclick="startAll()">📚 全452問チャレンジ</button>
     </div>
 
     <div class="range-box">
       <span style="font-size:0.9rem; font-weight:bold;">番号指定：</span>
-      <input type="number" id="range-start" class="range-input" value="1" min="1">
+      <input type="number" id="range-start" class="range-input" value="1" min="1" max="452">
       <span>〜</span>
-      <input type="number" id="range-end" class="range-input" value="30" min="1">
+      <input type="number" id="range-end" class="range-input" value="30" min="1" max="452">
       <button class="btn btn-primary" style="margin-left:auto;" onclick="startRange()">開始</button>
     </div>
   </div>
 
-  <!-- 2. クイズ画面 -->
   <div id="quiz-screen" class="card" style="display:none;">
     <div class="progress">
       <span id="progress-text">第 1 問 / 全 10 問</span>
@@ -205,7 +208,6 @@
     </div>
   </div>
 
-  <!-- 3. 結果画面 -->
   <div id="result-screen" class="card" style="display:none; text-align:center;">
     <h2>🎉 テスト終了！</h2>
     <p id="final-score" style="font-size:1.5rem; font-weight:bold; color:var(--primary);"></p>
@@ -214,61 +216,60 @@
     <button class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;" onclick="goHome()">🏠 コース選択に戻る</button>
   </div>
 
-  <!-- 4. 管理者（452問編集）画面 -->
+  <div id="login-screen" class="card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:1.15rem;">🔐 編集者アカウント認証</h2>
+      <button class="btn btn-gray" onclick="goHome()">戻る</button>
+    </div>
+    <p style="font-size:0.85rem; color:#64748b;">※登録された編集者アカウントのみ問題の変更が可能です。</p>
+    <label style="font-size:0.9rem; font-weight:bold;">管理者アカウントID</label>
+    <input type="text" id="login-id" class="admin-input" placeholder="アカウントIDを入力">
+    <label style="font-size:0.9rem; font-weight:bold;">パスワード</label>
+    <input type="password" id="login-pass" class="admin-input" placeholder="パスワードを入力">
+    <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="verifyAdmin()">ログインして編集画面を開く</button>
+  </div>
+
   <div id="admin-panel" class="card" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2 style="margin:0; font-size:1.15rem;">🔒 管理者編集（全 <span id="admin-total">0</span> 問）</h2>
-      <button class="btn btn-gray" onclick="goHome()">閉じる</button>
+      <div>
+        <h2 style="margin:0; font-size:1.1rem;">⚙️ 問題編集パネル（全 <span id="admin-total">452</span> 問）</h2>
+        <span class="admin-badge" id="current-admin-label">編集者: chuo-2026041-tech</span>
+      </div>
+      <button class="btn btn-gray" onclick="logoutAdmin()">ログアウト</button>
     </div>
 
     <div class="tab-bar">
-      <button class="btn btn-primary" onclick="switchTab('bulk')">⚡ 一括追加（452問用）</button>
-      <button class="btn btn-gray" onclick="switchTab('single')">＋ 1問ずつ追加</button>
-      <button class="btn btn-gray" onclick="switchTab('list')">📋 検索・編集・削除</button>
+      <button class="btn btn-primary" onclick="switchTab('list')">📋 番号検索・編集 (1〜452)</button>
+      <button class="btn btn-gray" onclick="switchTab('bulk')">⚡ 一括上書き（452問用）</button>
     </div>
 
-    <!-- タブA：一括追加 -->
-    <div id="tab-bulk">
+    <div id="tab-list">
+      <input type="text" id="search-box" class="admin-input" placeholder="🔍 番号(例: 120)や漢字・言葉で検索..." oninput="renderAdminList()">
+      <div id="question-list" style="max-height:380px; overflow-y:auto;"></div>
+    </div>
+
+    <div id="tab-bulk" style="display:none;">
       <p style="font-size:0.85rem; color:#475569; line-height:1.5;">
-        1行に1問ずつ、<b>「問題文 / 正解 / 解説」</b>の形で貼り付けると、452問でも一瞬で追加・上書きできます！<br>
+        1行に1問ずつ、<b>「問題文 / 正解 / 解説」</b>の形で貼り付けると、452問まとめて入れ替えできます。<br>
         例：<code>先生の[イガイ]な一面を見る / 意外 / 思いがけないこと</code>
       </p>
       <textarea id="bulk-text" class="admin-textarea" rows="8" placeholder="男子[イガイ]にも女子がいる / 以外 / それを除いたほか&#10;結果が[イガイ]だった / 意外 / 思いがけないこと"></textarea>
-      <div style="display:flex; gap:10px;">
-        <button class="btn btn-primary" style="flex:1;" onclick="bulkImport(false)">＋ 現在の問題に追加</button>
-        <button class="btn btn-danger" style="flex:1;" onclick="bulkImport(true)">🔄 全入れ替え（上書き）</button>
-      </div>
-    </div>
-
-    <!-- タブB：1問追加 -->
-    <div id="tab-single" style="display:none;">
-      <label>問題文（カタカナ部分を [ ] で囲む）</label>
-      <input type="text" id="new-sentence" class="admin-input" placeholder="例：先生の[イガイ]な一面を見る">
-      <label>正解の漢字</label>
-      <input type="text" id="new-answer" class="admin-input" placeholder="例：意外">
-      <label>解説（省略可）</label>
-      <input type="text" id="new-exp" class="admin-input" placeholder="例：思いがけないこと">
-      <button class="btn btn-primary" style="width:100%;" onclick="addSingleQuestion()">＋ 追加する</button>
-    </div>
-
-    <!-- タブC：一覧・検索・編集 -->
-    <div id="tab-list" style="display:none;">
-      <input type="text" id="search-box" class="admin-input" placeholder="🔍 番号(例: 120)や漢字・言葉で検索..." oninput="renderAdminList()">
-      <div id="question-list" style="max-height:350px; overflow-y:auto;"></div>
+      <button class="btn btn-danger" style="width:100%; padding:12px;" onclick="bulkImport()">🔄 この内容で全問題を入れ替える</button>
     </div>
 
     <hr style="margin:20px 0; border:none; border-top:1px solid #e2e8f0;">
-    <h3 style="font-size:0.95rem; margin-bottom:6px;">クラス全員に最新データを配る用</h3>
-    <button class="btn btn-dark" style="width:100%;" onclick="exportQuestions()">📋 全問題データをコピー（コード貼付用）</button>
+    <h3 style="font-size:0.95rem; margin-bottom:6px;">クラス全員に最新データを反映させる</h3>
+    <p style="font-size:0.8rem; color:#64748b; margin-top:0;">編集した内容をクラス全員のiPadにも反映させるには、下のボタンでデータをコピーし、GitHubの <code>savedQuestionsData</code> に貼り付けて保存します。</p>
+    <button class="btn btn-dark" style="width:100%; padding:12px;" onclick="exportQuestions()">📋 全452問データをコピーする</button>
   </div>
 </div>
 
 <script>
-// ★管理者パスワード（好きな文字に変更できます）
-const ADMIN_PASS = "chuo";
+const EDITOR_ACCOUNTS = [
+  { id: "chuo-2026041-tech", pass: "chuo2026" }
+];
 
-// ★初期問題データ（最大452問以上でもOK！）
-const defaultQuestions = [
+const savedQuestionsData = [
   { sentence: "このクラスには男子[イガイ]にも女子がいる。", answer: "以外", explanation: "「それを除いたほか」を表すときは「以外」を使います。" },
   { sentence: "昨日のテストの結果は[イガイ]だった。", answer: "意外", explanation: "「思いがけないこと」を表すときは「意外」を使います。" },
   { sentence: "文化祭の出し物について、みんなの意見を[オサ]める。", answer: "納", explanation: "「あるべき場所に入れる・受け入れる」場合は「納める」を使います。" },
@@ -276,10 +277,3 @@ const defaultQuestions = [
   { sentence: "明日の遠足は[カテイ]の事情で欠席します。", answer: "家庭", explanation: "「家族が生活する場」は「家庭」。物事の進み具合は「過程」です。" },
   { sentence: "実験の[カテイ]をノートに詳しく記録する。", answer: "過程", explanation: "物事が変化・進行していく道筋は「過程」を使います。" },
   { sentence: "自分の[イシ]をハッキリと相手に伝える。", answer: "意思", explanation: "「何かをしようとする考え・思い」は「意思」を使います。" },
-  { sentence: "先生から出された課題を[イシ]して取り組む。", answer: "意識", explanation: "「気にかけること・自覚すること」は「意識」です。" },
-  { sentence: "新しいルールに[イギ]を唱える人はいなかった。", answer: "異議", explanation: "「反対の意見・不服」を表すときは「異議」を使います。" },
-  { sentence: "ボランティア活動に参加する[イギ]を考える。", answer: "意義", explanation: "「物事の価値や重要性」を表すときは「意義」を使います。" }
-];
-
-let questions = JSON.parse(localStorage.getItem("chuo_kanji_452")) || defaultQuestions;
-let quizQueue = [];
